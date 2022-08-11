@@ -56,7 +56,15 @@ load，从vf.WaterId开始load，然后load各种stream，之后各种draw，
 	iStream := reflect.New(stream).Interface()
 ```
 
+queue.go，主要是对JobQueue的增删改查，包括换unit，如果其他节点心跳没了，将该节点的job的unit置空和JobWaiting，下次重新fetch，
 
+job状态，
+```
+	JobWaiting = "waiting"
+	JobRunning = "running"
+	JobFailed  = "failed"
+	JobSuccess = "success"
+```
 
 -----------------------------------------------------
 下面是框架的逻辑功能，
