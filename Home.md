@@ -57,7 +57,12 @@ load，从vf.WaterId开始load，然后load各种stream，之后各种draw，
 ```
 
 queue.go，主要是对JobQueue的增删改查，包括换unit，如果其他节点心跳没了，将该节点的job的unit置空和JobWaiting，下次重新fetch，
-
+还有流控的逻辑，主要是对一个计数的加1，减1
+```
+	flowWnd.Lock()
+	flowWnd.Dec()
+	flowWnd.Unlock()
+```
 job状态，
 ```
 	JobWaiting = "waiting"
