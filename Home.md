@@ -1,5 +1,7 @@
 Welcome to the vastflow wiki!
 
+这一次只是整理有关db的几个文件，暂时不涉及andes框架的调度逻辑，当然涉及调度的查询、更新、持久化
+
 init_db.go，sync和atomic两个原语(atomic在sync包下)控制了防止并发启动db，一个不行么
 ```
 initDbLock sync.Mutex
@@ -21,6 +23,55 @@ job_unit_heart.go，
 	go checkOnce.Do(checkOtherIfDead)
 	go shrinkOnce.Do(checkShrink)
 ```
+persist_db.go，就是对FlowWater和VastFlow两个表的更新和查询，这里没有插入，
+定义了几个关键常量：
+```
+	FlowAction  = "vast_flow_action"（这三个基本没有使用）
+	FlowObject  = "vast_flow_object"
+	FlowProject = "vast_flow_project"
+
+	flowTypeCommon   = "common"（这几个是flow类型）
+	flowTypeParallel = "multi"（注意，这个是parallel）
+	flowTypeBasin    = "basin"
+	flowTypeAtlantic = "atlantic"
+
+	rootParent = "andes"
+```
+
+persist_manager.go，
+saveDraw，并且buildFlows之后批量插入FlowWater和VastFlow记录，
+load，从vf.WaterId开始load，然后load各种stream，之后各种draw，
+用了反射，
+```
+	atlanticName := reflect.TypeOf(at).Elem().Name()
+
+		riverName := reflect.TypeOf(v).Elem().Name()
+		switch v.(type) {
+		case *ParallelRiver:
+		case *RiverBasin:
+		default:（对应flowTypeCommon   = "common"）
+```
+
+```
+	iStream := reflect.New(stream).Interface()
+```
+
+
+
+-----------------------------------------------------
+下面是框架的逻辑功能，
+stream.go，
+状态常量：
+```
+	stateInit    streamState = 0
+	stateRunning streamState = 1
+	stateCycling streamState = 2
+	stateSuccess streamState = 3
+	stateFail    streamState = 4
+```
+
+
+
 
 
 
